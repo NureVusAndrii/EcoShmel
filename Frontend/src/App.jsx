@@ -1,8 +1,6 @@
-// src/App.jsx
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
-// Імпорт ваших нових сторінок
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import SensorsPage from './pages/SensorsPage';
@@ -31,7 +29,6 @@ function App() {
         <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
           <Route path="/" element={<HomePage />} />
 
-          {/* ПІДКЛЮЧЕННЯ ВАШИХ СТОРІНОК */}
           <Route path="/sensors" element={<SensorsPage />} />
           <Route path="/readings" element={<ReadingsPage />} />
           <Route path="/alerts" element={<AlertsPage />} />

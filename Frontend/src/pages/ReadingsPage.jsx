@@ -1,4 +1,6 @@
+// src/pages/ReadingsPage.jsx
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { Database, Download, Upload, FileJson, ArrowUpDown } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -6,6 +8,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 const ReadingsPage = () => {
+  const { t, i18n } = useTranslation();
+
   const [readings, setReadings] = useState([]);
   const [sensors, setSensors] = useState([]);
   const [selectedSensor, setSelectedSensor] = useState('all');
@@ -20,7 +24,7 @@ const ReadingsPage = () => {
       const { data } = await api.get('/sensors');
       setSensors(data);
     } catch (err) {
-      toast.error("Помилка завантаження датчиків");
+      toast.error(t('readings.sensorError'));
     }
   };
 
@@ -32,13 +36,12 @@ const ReadingsPage = () => {
       });
       setReadings(data);
     } catch (err) {
-      toast.error("Помилка завантаження записів");
+      toast.error(t('readings.loadError'));
     } finally {
       setLoading(false);
     }
   };
 
-  // --- ЕКСПОРТ У PDF ---
   const handleExportPDF = () => {
     try {
       const doc = new jsPDF();
@@ -48,7 +51,11 @@ const ReadingsPage = () => {
         r.sensorId?.uid || 'N/A',
         r.value.toString(),
         r.unit,
-        r.capturedAt ? new Date(r.capturedAt).toLocaleString('uk-UA') : 'N/A'
+        r.capturedAt
+          ? new Date(r.capturedAt).toLocaleString(
+            i18n.language === 'uk' ? 'uk-UA' : 'en-US'
+          )
+          : 'N/A'
       ]);
 
       autoTable(doc, {
@@ -59,16 +66,14 @@ const ReadingsPage = () => {
       });
 
       doc.save(`report_${Date.now()}.pdf`);
-      toast.success("PDF експортовано");
+      toast.success(t('readings.pdfSuccess'));
     } catch (err) {
-      toast.error("Помилка експорту PDF");
+      toast.error("PDF Export Error");
     }
   };
 
-  // --- ЕКСПОРТ У JSON ---
   const handleExportJSON = () => {
     try {
-      // Формуємо дані для експорту (чистий JSON без зайвих полів за потреби)
       const exportData = readings.map(r => ({
         sensorId: r.sensorId?._id || r.sensorId,
         uid: r.sensorId?.uid,
@@ -85,9 +90,9 @@ const ReadingsPage = () => {
       downloadAnchorNode.click();
       downloadAnchorNode.remove();
 
-      toast.success("JSON дані збережено");
+      toast.success(t('readings.jsonSuccess'));
     } catch (err) {
-      toast.error("Помилка експорту JSON");
+      toast.error("JSON Export Error");
     }
   };
 
@@ -95,18 +100,21 @@ const ReadingsPage = () => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
+
     reader.onload = async (event) => {
       try {
         const json = JSON.parse(event.target.result);
         await api.post('/admin/readings/import', json);
-        toast.success("Дані імпортовано");
+
+        toast.success(t('readings.importSuccess'));
         fetchReadings();
       } catch (err) {
-        toast.error("Невірний формат файлу");
+        toast.error(t('readings.importError'));
       } finally {
         e.target.value = '';
       }
     };
+
     reader.readAsText(file);
   };
 
@@ -114,15 +122,15 @@ const ReadingsPage = () => {
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-          <Database className="text-blue-600" /> Дані системи
+          <Database className="text-blue-600" /> {t('readings.title')}
         </h1>
+
         <div className="flex gap-2">
           <label className="flex items-center gap-2 bg-white text-slate-700 px-3 py-2 rounded-lg hover:bg-slate-50 transition cursor-pointer border shadow-sm text-sm">
-            <Upload size={16}/> Імпорт
+            <Upload size={16}/> {t('common.import')}
             <input type="file" accept=".json" hidden onChange={handleImportJSON} />
           </label>
 
-          {/* Нова кнопка JSON експорту */}
           <button
             onClick={handleExportJSON}
             className="flex items-center gap-2 bg-slate-800 text-white px-3 py-2 rounded-lg hover:bg-slate-900 transition shadow-sm text-sm"
@@ -139,17 +147,22 @@ const ReadingsPage = () => {
         </div>
       </div>
 
-      {/* Панель фільтрів */}
       <div className="bg-white p-4 rounded-xl shadow-sm mb-6 flex items-center gap-6 border">
         <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-slate-500">Датчик:</span>
+          <span className="text-sm font-medium text-slate-500">{t('readings.sensor')}:</span>
+
           <select
             className="border rounded-lg px-3 py-1.5 outline-none bg-slate-50"
             value={selectedSensor}
             onChange={(e) => setSelectedSensor(e.target.value)}
           >
-            <option value="all">Всі пристрої</option>
-            {sensors.map(s => <option key={s._id} value={s._id}>{s.uid}</option>)}
+            <option value="all">{t('readings.allDevices')}</option>
+
+            {sensors.map(s => (
+              <option key={s._id} value={s._id}>
+                {s.uid}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -159,7 +172,9 @@ const ReadingsPage = () => {
             className="flex items-center gap-2 text-sm bg-slate-100 px-3 py-1.5 rounded-md hover:bg-slate-200 transition"
           >
             <ArrowUpDown size={14}/>
-            {sortOrder === 'desc' ? 'Спочатку нові' : 'Спочатку старі'}
+            {sortOrder === 'desc'
+              ? t('readings.newest')
+              : t('readings.oldest')}
           </button>
         </div>
       </div>
@@ -168,25 +183,47 @@ const ReadingsPage = () => {
         <table className="w-full text-left">
           <thead className="bg-slate-50 border-b">
           <tr>
-            <th className="p-4 font-semibold text-slate-600">UID Датчика</th>
-            <th className="p-4 font-semibold text-slate-600">Значення</th>
-            <th className="p-4 font-semibold text-slate-600">Одиниця</th>
-            <th className="p-4 font-semibold text-slate-600">Дата зчитування</th>
+            <th className="p-4 font-semibold text-slate-600">{t('readings.sensor')}</th>
+            <th className="p-4 font-semibold text-slate-600">{t('readings.value')}</th>
+            <th className="p-4 font-semibold text-slate-600">{t('readings.unit')}</th>
+            <th className="p-4 font-semibold text-slate-600">{t('readings.timestamp')}</th>
           </tr>
           </thead>
+
           <tbody className="divide-y">
           {loading ? (
-            <tr><td colSpan="4" className="p-10 text-center text-slate-400">Завантаження...</td></tr>
+            <tr>
+              <td colSpan="4" className="p-10 text-center text-slate-400">
+                {t('common.loading')}
+              </td>
+            </tr>
           ) : readings.length === 0 ? (
-            <tr><td colSpan="4" className="p-10 text-center text-slate-400">Записів не знайдено</td></tr>
+            <tr>
+              <td colSpan="4" className="p-10 text-center text-slate-400">
+                {t('readings.noData')}
+              </td>
+            </tr>
           ) : (
             readings.map((r, i) => (
               <tr key={i} className="hover:bg-slate-50/50 transition">
-                <td className="p-4 font-mono text-blue-600">{r.sensorId?.uid || 'N/A'}</td>
-                <td className="p-4 font-bold text-slate-800">{r.value}</td>
-                <td className="p-4 text-slate-500">{r.unit}</td>
+                <td className="p-4 font-mono text-blue-600">
+                  {r.sensorId?.uid || 'N/A'}
+                </td>
+
+                <td className="p-4 font-bold text-slate-800">
+                  {r.value}
+                </td>
+
+                <td className="p-4 text-slate-500">
+                  {r.unit}
+                </td>
+
                 <td className="p-4 text-slate-600">
-                  {r.capturedAt ? new Date(r.capturedAt).toLocaleString('uk-UA') : 'N/A'}
+                  {r.capturedAt
+                    ? new Date(r.capturedAt).toLocaleString(
+                      i18n.language === 'uk' ? 'uk-UA' : 'en-US'
+                    )
+                    : 'N/A'}
                 </td>
               </tr>
             ))

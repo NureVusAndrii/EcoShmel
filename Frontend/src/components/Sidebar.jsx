@@ -7,11 +7,9 @@ import {
   BookText,
   Users,
   BellRing,
-  Settings,
   LogOut,
   Globe
-} from 'lucide-react'; // Бібліотека іконок, яка є у вашому package.json
-
+} from 'lucide-react';
 const Sidebar = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -34,15 +32,11 @@ const Sidebar = () => {
     { path: '/readings', icon: <BookText size={20}/>, label: t('nav.readings') },
     { path: '/users', icon: <Users size={20}/>, label: t('nav.users') },
     { path: '/alerts', icon: <BellRing size={20}/>, label: t('nav.alerts') },
-    { path: '/settings', icon: <Settings size={20}/>, label: t('nav.settings') },
   ];
 
   return (
     <div className="w-64 bg-slate-900 min-h-screen flex flex-col text-slate-300 border-r border-white/5">
       <div className="p-6 flex items-center space-x-3 border-b border-white/5">
-        <div className="bg-emerald-500 p-2 rounded-lg text-white shadow-lg shadow-emerald-500/20">
-          <span className="text-xl">🐝</span>
-        </div>
         <span className="font-bold text-xl text-white tracking-tight">EcoShmel</span>
       </div>
 
@@ -66,7 +60,6 @@ const Sidebar = () => {
       </nav>
 
       <div className="p-4 space-y-2 border-t border-white/5">
-        {/* Перемикач мови */}
         <button
           onClick={toggleLanguage}
           className="flex items-center space-x-3 px-4 py-3 w-full rounded-xl hover:bg-white/5 transition-all"
@@ -76,7 +69,7 @@ const Sidebar = () => {
         </button>
 
         <div className="p-4 bg-white/5 rounded-2xl mb-2">
-          <p className="text-xs text-slate-500 uppercase font-bold mb-1">Адміністратор</p>
+          <p className="text-xs text-slate-500 uppercase font-bold mb-1">{t('admin')}</p>
           <p className="text-sm text-white truncate">{user?.name}</p>
         </div>
 
