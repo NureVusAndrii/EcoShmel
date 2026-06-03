@@ -36,7 +36,7 @@ const HomePage = () => {
         <div className="bg-white rounded-2xl shadow-sm border p-8">
 
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            {t('home.welcome')}, {user?.name}! 👋
+            {t('home.welcome')}, {user?.name}!
           </h1>
 
           <p className="text-gray-500 mb-6">

@@ -6,7 +6,7 @@ const resources = {
   uk: {
     translation: {
       nav: {
-        dashboard: "Панель керування",
+        dashboard: "Головна",
         sensors: "Датчики",
         readings: "Показники",
         users: "Користувачі",
@@ -145,7 +145,7 @@ const resources = {
   en: {
     translation: {
       nav: {
-        dashboard: "Dashboard",
+        dashboard: "Homepage",
         sensors: "Sensors",
         readings: "Readings",
         users: "Users",
